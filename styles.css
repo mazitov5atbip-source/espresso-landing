@@ -776,8 +776,10 @@ p {
 
 .menu-tabs {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
   gap: 7px;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
   padding: 5px;
   overflow-x: auto;
   border: 1px solid var(--line);

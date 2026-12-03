@@ -880,6 +880,76 @@
     if (error) error.textContent = "";
   }
 
+  /* =========================================================
+     ТЕЛЕФОН
+     Маска +7 (999) 123-45-67: код страны подставляется сам,
+     скобки и дефисы расставляются по мере ввода.
+     ========================================================= */
+  function phoneDigits(value) {
+    let digits = String(value).replace(/\D/g, "");
+
+    if (digits.startsWith("8")) digits = "7" + digits.slice(1);
+    if (digits.startsWith("7")) digits = digits.slice(1);
+
+    return digits.slice(0, 10);
+  }
+
+  function formatPhone(value) {
+    const digits = phoneDigits(value);
+
+    if (!digits) {
+      return String(value).trim() ? "+7 " : "";
+    }
+
+    let result = `+7 (${digits.slice(0, 3)}`;
+
+    if (digits.length >= 3) result += ")";
+    if (digits.length > 3) result += ` ${digits.slice(3, 6)}`;
+    if (digits.length > 6) result += `-${digits.slice(6, 8)}`;
+    if (digits.length > 8) result += `-${digits.slice(8, 10)}`;
+
+    return result;
+  }
+
+  function applyPhoneMask(input) {
+    const raw = input.value;
+    const caret = input.selectionStart === null ? raw.length : input.selectionStart;
+    const digitsBefore = raw.slice(0, caret).replace(/\D/g, "").length;
+    const formatted = formatPhone(raw);
+
+    input.value = formatted;
+
+    // Возвращаем курсор на то же место по счёту цифр
+    let position = 0;
+    let seen = 0;
+
+    while (position < formatted.length && seen < digitsBefore) {
+      if (/\d/.test(formatted[position])) seen += 1;
+      position += 1;
+    }
+
+    input.setSelectionRange(position, position);
+  }
+
+  function setupPhoneMask() {
+    const input = els.checkoutForm.elements.phone;
+    if (!input) return;
+
+    input.addEventListener("focus", () => {
+      if (!input.value.trim()) input.value = "+7 ";
+    });
+
+    input.addEventListener("input", () => applyPhoneMask(input));
+
+    input.addEventListener("blur", () => {
+      if (!phoneDigits(input.value)) input.value = "";
+    });
+
+    input.addEventListener("paste", () => {
+      window.setTimeout(() => applyPhoneMask(input), 0);
+    });
+  }
+
   function validateForm() {
     const nameInput = els.checkoutForm.elements.name;
     const phoneInput = els.checkoutForm.elements.phone;
@@ -900,11 +970,11 @@
       firstInvalidInput = nameInput;
     }
 
-    const phoneDigits = values.phone.replace(/\D/g, "");
-    const phoneCharactersAreValid = /^[+\d\s()-]+$/.test(values.phone);
+    const digits = values.phone.replace(/\D/g, "");
+    const phoneIsValid = digits.length === 11 && digits.startsWith("7");
 
-    if (!phoneCharactersAreValid || phoneDigits.length < 10 || phoneDigits.length > 15) {
-      setFieldError("phone", "Введите телефон, например +7 996 582-21-64.");
+    if (!phoneIsValid) {
+      setFieldError("phone", "Введите номер полностью: +7 996 582-21-64.");
       if (!firstInvalidInput) firstInvalidInput = phoneInput;
     }
 
@@ -1189,6 +1259,7 @@
     renderProducts(state.activeCategory);
     renderCart();
     setupFormAccessibility();
+    setupPhoneMask();
     bindEvents();
   }
 
