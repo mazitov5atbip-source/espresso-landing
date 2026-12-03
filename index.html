@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -204,9 +204,6 @@
     <!-- КАТАЛОГ -->
     <section class="menu-section" id="menu">
       <div class="container">
-        <!-- Вкладки категорий в левом верхнем углу раздела -->
-        <div class="menu-tabs" role="tablist" aria-label="Категории меню" data-tabs></div>
-
         <div class="section-head">
           <div>
             <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Наше меню</p>
@@ -218,7 +215,14 @@
           </p>
         </div>
 
-        <div class="products-grid" id="products-panel" role="tabpanel" aria-live="polite" data-products-grid></div>
+        <div class="menu-layout">
+          <!-- Категории списком в левом верхнем углу каталога -->
+          <aside class="menu-side" aria-label="Категории меню">
+            <div class="menu-tabs" role="tablist" aria-label="Категории меню" data-tabs></div>
+          </aside>
+
+          <div class="products-grid" id="products-panel" role="tabpanel" aria-live="polite" data-products-grid></div>
+        </div>
 
         <p class="menu-note">
           Не нашли нужное? Позвоните нам:
@@ -495,6 +499,6 @@
   <!-- Всплывающее уведомление -->
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
 </body>
 </html>

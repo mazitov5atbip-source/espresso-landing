@@ -87,6 +87,32 @@
       alt: "Пирожное «Павлова» с ягодами"
     },
     {
+      id: "spartak",
+      category: "cakes",
+      name: "Пирожное «Спартак»",
+      description: "Медовые коржи с нежным сметанным кремом и какао. Продаётся на вес.",
+      unit: "weight",
+      pricePer100g: 135,
+      minWeight: 100,
+      maxWeight: 1000,
+      weightStep: 50,
+      defaultWeight: 200,
+      badge: "Новинка",
+      image: "images/spartak.webp",
+      alt: "Пирожное «Спартак» с кремом и какао"
+    },
+    {
+      id: "muraveynik",
+      category: "cakes",
+      name: "Торт «Муравейник»",
+      description: "Хрустящее песочное тесто, сметанный крем и шоколадная глазурь.",
+      weight: "200 г",
+      price: 240,
+      badge: "",
+      image: "images/muraveynik.webp",
+      alt: "Торт «Муравейник» с шоколадной глазурью"
+    },
+    {
       id: "almond-croissant",
       category: "bakery",
       name: "Круассан с миндалём",
