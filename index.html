@@ -196,7 +196,7 @@
               <path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
           </span>
-          <span><strong>Удобная оплата</strong><small>переводом или по QR-коду</small></span>
+          <span><strong>Удобная оплата</strong><small>QR-код пришлёт администратор</small></span>
         </div>
       </div>
     </section>
@@ -302,7 +302,7 @@
                 <path d="M7.7 16.1V8.3l4.3 4.2 4.3-4.2v7.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <a class="social-link" href="https://t.me/espress_owner" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">
+            <a class="social-link" href="https://t.me/+79965822164" target="_blank" rel="noopener noreferrer" aria-label="Написать в Telegram">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
                 <path d="m21 4.5-3.2 15-5.1-4-2.7 2.7.4-4.4L18 6.7 8.9 13 4 11.4 21 4.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
               </svg>
@@ -365,7 +365,7 @@
 
       <div class="footer-bottom">
         <p>© <span data-current-year>2026</span> «Эспресс». Все права защищены.</p>
-        <p>Доставка по Мирному · Оплата переводом или по QR-коду</p>
+        <p>Доставка по Мирному · Оплата по QR-коду после подтверждения заказа</p>
       </div>
     </div>
   </footer>
@@ -446,40 +446,11 @@
               <textarea id="order-address" name="address" rows="2" autocomplete="street-address" placeholder="Улица, дом, квартира, подъезд" required></textarea>
               <span class="field-error" data-error-for="address"></span>
             </div>
-
-            <fieldset class="payment-group">
-              <legend>Способ оплаты</legend>
-              <div class="payment-options">
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="transfer" checked>
-                  <span class="radio-mark" aria-hidden="true"></span>
-                  <span>Переводом</span>
-                </label>
-                <label class="payment-option">
-                  <input type="radio" name="payment" value="qr">
-                  <span class="radio-mark" aria-hidden="true"></span>
-                  <span>По QR-коду (СБП)</span>
-                </label>
-              </div>
-            </fieldset>
           </div>
 
-          <!-- Панель оплаты по QR. Показывается, только когда выбран этот способ -->
-          <div class="qr-panel" data-qr-panel hidden>
-            <div class="qr-panel-head">
-              <span class="qr-panel-title">QR-код для оплаты</span>
-              <strong class="qr-panel-amount" data-qr-amount>0 ₽</strong>
-            </div>
-
-            <div class="qr-code" data-qr-code></div>
-
-            <p class="qr-panel-text">
-              Отсканируйте код в приложении банка или покажите его курьеру.
-            </p>
-            <p class="qr-panel-hint" data-qr-hint hidden>
-              Демо-режим: замените QR на код вашего банка в <code>script.js</code>.
-            </p>
-          </div>
+          <p class="checkout-note checkout-note--payment">
+            Оплата — после подтверждения заказа: администратор пришлёт QR-код в мессенджер.
+          </p>
 
           <div class="order-summary" aria-label="Итог заказа">
             <div class="summary-row"><span>Товары</span><span data-summary-subtotal>0 ₽</span></div>
@@ -488,7 +459,7 @@
           </div>
 
           <button class="btn btn-primary btn-checkout" type="submit">
-            Оформить заказ в MAX
+            Отправить заказ в MAX
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -512,8 +483,9 @@
           </div>
 
           <p class="checkout-note">
-            В MAX откроется чат с магазином, а текст заказа скопируется в буфер —
-            вставьте его и отправьте. В WhatsApp и Telegram сообщение подставится само.
+            Заказ уйдёт на номер <strong>+7 996 582-21-64</strong> в выбранный мессенджер.
+            В WhatsApp и Telegram текст подставится сам — останется нажать «Отправить».
+            В MAX текст скопируется, его нужно вставить в чат.
           </p>
         </form>
       </div>
@@ -523,8 +495,6 @@
   <!-- Всплывающее уведомление -->
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-  <!-- qrcode.min.js рисует QR-код для оплаты. Работает локально, без внешних сервисов -->
-  <script src="qrcode.min.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

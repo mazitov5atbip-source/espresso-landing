@@ -1704,8 +1704,7 @@ p {
   min-width: 0;
 }
 
-.form-field label,
-.payment-group legend {
+.form-field label {
   display: block;
   margin-bottom: 6px;
   color: var(--ink);
@@ -1770,155 +1769,6 @@ p {
   display: block;
 }
 
-.payment-group {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.payment-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.payment-option {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 54px;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.payment-option:hover {
-  border-color: var(--line-strong);
-}
-
-.payment-option input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.radio-mark {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 19px;
-  height: 19px;
-  border: 2px solid var(--line-strong);
-  border-radius: 50%;
-  transition: border-color 0.2s ease;
-}
-
-.payment-option input:checked ~ .radio-mark {
-  border-color: var(--olive);
-}
-
-.payment-option input:checked ~ .radio-mark::after {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--olive);
-  content: "";
-}
-
-.payment-option:has(input:checked) {
-  border-color: var(--olive);
-  background: rgba(102, 115, 75, 0.08);
-}
-
-.payment-option input:focus-visible ~ .radio-mark {
-  outline: 3px solid var(--terracotta);
-  outline-offset: 3px;
-}
-
-/* ---------- Оплата по QR-коду ---------- */
-.qr-panel {
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  text-align: center;
-}
-
-.qr-panel[hidden] {
-  display: none;
-}
-
-.qr-panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  text-align: left;
-}
-
-.qr-panel-title {
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.qr-panel-amount {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.qr-code {
-  display: grid;
-  place-items: center;
-  width: 190px;
-  height: 190px;
-  margin: 0 auto;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-}
-
-.qr-code svg,
-.qr-code img {
-  width: 100%;
-  height: 100%;
-}
-
-.qr-panel-text {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.qr-panel-hint {
-  margin: 8px 0 0;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(217, 164, 93, 0.18);
-  color: #8a5a1e;
-  font-size: 10px;
-  line-height: 1.45;
-}
-
-.qr-panel-hint code {
-  font-size: 10px;
-  font-weight: 700;
-}
 
 .order-summary {
   display: grid;
@@ -1992,9 +1842,20 @@ p {
 .checkout-note {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
   text-align: center;
+}
+
+/* Подсказка об оплате внутри формы */
+.checkout-note--payment {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  color: var(--coffee);
+  font-size: 13px;
+  text-align: left;
 }
 
 /* ---------- Уведомление ---------- */
@@ -2115,10 +1976,6 @@ p {
     justify-content: space-between;
     gap: 20px;
   }
-
-  .payment-options {
-    gap: 10px;
-  }
 }
 
 /* =========================================================
@@ -2161,8 +2018,7 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .form-field:nth-child(3),
-  .payment-group {
+  .form-field:nth-child(3) {
     grid-column: 1 / -1;
   }
 

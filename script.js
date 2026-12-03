@@ -6,7 +6,7 @@
      Меняйте только значения справа от двоеточий.
      ========================================================= */
   const CONFIG = {
-    // Телефон магазина
+    // Телефон магазина — на него приходят заказы в мессенджеры
     phone: "+79965822164",
     phoneDisplay: "+7 996 582-21-64",
 
@@ -18,17 +18,9 @@
     // Пока строка пустая, кнопка открывает MAX, а номер показывается в подсказке.
     maxLink: "",
     whatsappPhone: "79965822164",               // ← только цифры, без + и пробелов
-    telegramUsername: "espress_owner",          // ← ник в Telegram без @
 
-    /* QR-код для оплаты.
-       Вариант 1: положите картинку с QR от банка рядом с index.html
-                  и впишите её имя в paymentQrImage, например "qr-sbp.png".
-       Вариант 2: впишите ссылку СБП в paymentQrData — QR нарисуется сам.
-       В paymentQrData можно использовать {amount} — подставится сумма заказа.
-       Когда поставите настоящий QR, переключите paymentQrDemo на false. */
-    paymentQrImage: "",
-    paymentQrData: "",
-    paymentQrDemo: true,
+    // Telegram по номеру телефона: ссылка вида t.me/+7XXXXXXXXXX
+    telegramLink: "https://t.me/+79965822164",
 
     // Доставка
     deliveryPrice: 290,
@@ -36,12 +28,6 @@
 
     // Ключ корзины в localStorage (v2 — новый формат с весом)
     storageKey: "espress-cart-v2"
-  };
-
-  /* Подписи способов оплаты для текста заказа */
-  const PAYMENT_LABELS = {
-    transfer: "Переводом на карту",
-    qr: "QR-код (СБП)"
   };
 
   /* =========================================================
@@ -235,10 +221,6 @@
     summaryDelivery: document.querySelector("[data-summary-delivery]"),
     summaryTotal: document.querySelector("[data-summary-total]"),
     checkoutForm: document.querySelector("#checkout-form"),
-    qrPanel: document.querySelector("[data-qr-panel]"),
-    qrCode: document.querySelector("[data-qr-code]"),
-    qrAmount: document.querySelector("[data-qr-amount]"),
-    qrHint: document.querySelector("[data-qr-hint]"),
     toast: document.querySelector("[data-toast]")
   };
 
@@ -254,7 +236,6 @@
   let toastTimer = null;
   let cartCloseTimer = null;
   let lastFocusedElement = null;
-  let qrCache = { key: "", node: null };
 
   /* =========================================================
      ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -705,7 +686,6 @@
 
     if (items.length === 0) {
       els.cartItems.innerHTML = "";
-      updateQrPanel();
       return;
     }
 
@@ -792,82 +772,6 @@
       ? "Бесплатно"
       : formatPrice(totals.delivery);
     els.summaryTotal.textContent = formatPrice(totals.total);
-
-    updateQrPanel();
-  }
-
-  /* =========================================================
-     ОПЛАТА ПО QR-КОДУ
-     ========================================================= */
-  function isQrPaymentSelected() {
-    const checked = els.checkoutForm.querySelector('input[name="payment"]:checked');
-    return Boolean(checked && checked.value === "qr");
-  }
-
-  function paymentQrPayload(total) {
-    const fallback = "https://mazitov5atbip-source.github.io/espresso-landing/";
-    const source = CONFIG.paymentQrData || fallback;
-
-    return source.replace("{amount}", String(total));
-  }
-
-  function renderQrCode() {
-    if (!els.qrCode) return;
-
-    const totals = getCartTotals();
-    const payload = paymentQrPayload(totals.total);
-
-    // Если владелец положил готовую картинку QR от банка — показываем её
-    if (CONFIG.paymentQrImage) {
-      els.qrCode.innerHTML = `
-        <img
-          src="${CONFIG.paymentQrImage}"
-          alt="QR-код для оплаты заказа"
-          width="220"
-          height="220"
-          loading="lazy"
-        >
-      `;
-      return;
-    }
-
-    if (typeof qrcode !== "function") {
-      els.qrCode.textContent = "QR-код недоступен";
-      return;
-    }
-
-    if (qrCache.key === payload && qrCache.node) {
-      els.qrCode.replaceChildren(qrCache.node);
-      return;
-    }
-
-    const qr = qrcode(0, "M");
-    qr.addData(payload);
-    qr.make();
-
-    els.qrCode.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
-    qrCache = { key: payload, node: els.qrCode.firstElementChild };
-  }
-
-  function updateQrPanel() {
-    if (!els.qrPanel) return;
-
-    const totals = getCartTotals();
-    const active = isQrPaymentSelected();
-
-    els.qrPanel.hidden = !active;
-
-    if (els.qrAmount) {
-      els.qrAmount.textContent = formatPrice(totals.total);
-    }
-
-    if (els.qrHint) {
-      els.qrHint.hidden = !(CONFIG.paymentQrDemo && !CONFIG.paymentQrImage);
-    }
-
-    if (active) {
-      renderQrCode();
-    }
   }
 
   /* =========================================================
@@ -980,13 +884,11 @@
     const nameInput = els.checkoutForm.elements.name;
     const phoneInput = els.checkoutForm.elements.phone;
     const addressInput = els.checkoutForm.elements.address;
-    const paymentInput = els.checkoutForm.querySelector('input[name="payment"]:checked');
 
     const values = {
       name: nameInput.value.trim(),
       phone: phoneInput.value.trim(),
-      address: addressInput.value.trim(),
-      payment: paymentInput ? paymentInput.value : ""
+      address: addressInput.value.trim()
     };
 
     ["name", "phone", "address"].forEach(clearFieldError);
@@ -1009,11 +911,6 @@
     if (values.address.length < 5) {
       setFieldError("address", "Укажите улицу, дом и квартиру.");
       if (!firstInvalidInput) firstInvalidInput = addressInput;
-    }
-
-    if (!values.payment) {
-      showToast("Выберите способ оплаты.");
-      if (!firstInvalidInput) firstInvalidInput = paymentInput;
     }
 
     if (firstInvalidInput) {
@@ -1056,9 +953,8 @@
       `Имя: ${orderData.name}`,
       `Телефон: ${orderData.phone}`,
       `Адрес: ${orderData.address}`,
-      `Оплата: ${PAYMENT_LABELS[orderData.payment] || orderData.payment}`,
       "",
-      "Подтвердите, пожалуйста, заказ и время доставки."
+      "Подтвердите, пожалуйста, заказ и пришлите QR-код для оплаты."
     ].join("\n");
   }
 
@@ -1117,27 +1013,21 @@
     // MAX не поддерживает подстановку текста в чат, поэтому копируем заказ
     if (channel === "max") {
       copyToClipboard(message);
-
-      if (CONFIG.maxLink) {
-        openExternal(CONFIG.maxLink);
-        showToast("Заказ скопирован — вставьте его в чат MAX.");
-      } else {
-        // Ссылки на профиль по номеру в MAX нет — открываем мессенджер,
-        // клиент находит магазин по номеру телефона и вставляет заказ.
-        openExternal("https://max.ru");
-        showToast(`Заказ скопирован. Найдите нас в MAX по номеру ${CONFIG.phoneDisplay} и вставьте текст.`);
-      }
+      openExternal(CONFIG.maxLink || "https://max.ru");
+      showToast(`Заказ скопирован. Найдите нас в MAX по номеру ${CONFIG.phoneDisplay} и вставьте текст.`);
       return;
     }
 
     if (channel === "telegram") {
-      openExternal(`https://t.me/${CONFIG.telegramUsername}?text=${encodedMessage}`);
-      showToast("Открываем Telegram. Отправьте готовое сообщение.");
+      openExternal(`${CONFIG.telegramLink}?text=${encodedMessage}`);
+      // Если Telegram не подставил текст, он останется в буфере обмена.
+      copyToClipboard(message);
+      showToast("Открываем Telegram. Проверьте текст и отправьте заказ.");
       return;
     }
 
     openExternal(`https://wa.me/${CONFIG.whatsappPhone}?text=${encodedMessage}`);
-    showToast("Открываем WhatsApp. Отправьте готовое сообщение.");
+    showToast("Открываем WhatsApp. Проверьте текст и отправьте заказ.");
   }
 
   /* =========================================================
@@ -1274,12 +1164,6 @@
       }
     });
 
-    els.checkoutForm.addEventListener("change", (event) => {
-      if (event.target.name === "payment") {
-        updateQrPanel();
-      }
-    });
-
     els.checkoutForm.addEventListener("submit", (event) => {
       event.preventDefault();
       submitOrder("max");
@@ -1306,7 +1190,6 @@
     renderCart();
     setupFormAccessibility();
     bindEvents();
-    updateQrPanel();
   }
 
   init();
